@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="description" content="Application de rÃ©vision Niveau 1">
+  <title>Revisions Niveau 1</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Vercel Web Analytics (pageviews + visiteurs uniques) -->
+</head>
+<body>
+  <!-- MODALE DE BIENVENUE -->
+  <div id="welcome-modal" class="welcome-modal" hidden>
+    <div class="welcome-card">
+      <div class="welcome-emoji"><i class="fa-solid fa-graduation-cap"></i></div>
+      <div class="welcome-from">BRAYAN” Mot du Delegue BRAYAN”</div>
+      <h2 class="welcome-title">Bonne revision Niveau 1</h2>
+      <p class="welcome-sub">Choisis une matiere, puis les lecons, quiz et sujets seront ajoutes a partir des PDF de cours.</p>
+      <button id="welcome-close" class="btn-primary">C'est parti <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+  </div>
+  <header class="topbar">
+    <button id="btnBack" class="btn-back" aria-label="Retour" hidden><i class="fa-solid fa-arrow-left"></i></button>
+    <div class="topbar-title">
+      <h1 id="appTitle">Revisions Niveau 1</h1>
+      <span id="appSubtitle" class="subtitle">Matieres de niveau 1</span>
+    </div>
+    <button id="btnTheme" class="btn-icon" aria-label="Theme"><i class="fa-solid fa-moon"></i></button>
+  </header>
+
+  <main id="app">
+    <!-- ECRAN ACCUEIL : Liste des matieres -->
+    <section id="screen-home" class="screen active">
+      <div class="hero">
+        <h2>Tes matieres</h2>
+        <p class="hero-sub">Choisis une matiere pour reviser. Les contenus seront completes avec les PDF de cours.</p>
+      </div>
+      <div id="matieres-list"></div>
+      <div class="tip">
+        <strong><i class="fa-solid fa-lightbulb"></i> Astuce :</strong> mode <em>Resume</em> pour ancrer les notions ; mode <em>Quiz</em> pour t'auto-evaluer ; mode <em>Sujets</em> pour t'entrainer aux questions ouvertes.
+      </div>
+    </section>
+
+    <!-- ECRAN MATIERE : choix mode (rÃ©sumÃ© / quiz / sujets) -->
+    <section id="screen-matiere" class="screen">
+      <div id="matiere-header" class="matiere-header"></div>
+      <div class="mode-cards">
+        <button class="mode-card" data-mode="resume">
+          <span class="mode-icon"><i class="fa-solid fa-book-open"></i></span>
+          <span class="mode-title">Resume du cours</span>
+          <span class="mode-desc">Les notions cles en un coup d'oeil</span>
+        </button>
+        <button class="mode-card" data-mode="quiz">
+          <span class="mode-icon"><i class="fa-solid fa-bullseye"></i></span>
+          <span class="mode-title">Quiz QCM</span>
+          <span class="mode-desc" id="quiz-count"></span>
+        </button>
+        <button class="mode-card" data-mode="sujets">
+          <span class="mode-icon"><i class="fa-solid fa-pen-to-square"></i></span>
+          <span class="mode-title">Sujets ouverts</span>
+          <span class="mode-desc">Questions type examen</span>
+        </button>
+        <button class="mode-card mode-card-wide" data-mode="epreuves">
+          <span class="mode-icon"><i class="fa-solid fa-clipboard-list"></i></span>
+          <span class="mode-title">Epreuves corrigees</span>
+          <span class="mode-desc" id="epreuves-count"></span>
+        </button>
+      </div>
+      <div id="best-score" class="best-score"></div>
+    </section>
+
+    <!-- ECRAN RESUME -->
+    <section id="screen-resume" class="screen">
+      <h2 id="resume-titre"></h2>
+      <div id="resume-content" class="resume-content"></div>
+    </section>
+
+    <!-- ECRAN QUIZ -->
+    <section id="screen-quiz" class="screen">
+      <div class="quiz-header">
+        <span id="quiz-progress" class="quiz-progress"></span>
+        <span id="quiz-score" class="quiz-score"></span>
+      </div>
+      <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+      <div id="quiz-question" class="quiz-question"></div>
+      <div id="quiz-options" class="quiz-options"></div>
+      <div id="quiz-explication" class="quiz-explication" hidden></div>
+      <button id="btn-next" class="btn-primary" hidden>Suivant <i class="fa-solid fa-arrow-right"></i></button>
+    </section>
+
+    <!-- ECRAN RESULTAT QUIZ -->
+    <section id="screen-result" class="screen">
+      <div class="result-card">
+        <div id="result-emoji" class="result-emoji"></div>
+        <h2 id="result-title"></h2>
+        <div id="result-score" class="result-score"></div>
+        <p id="result-message" class="result-message"></p>
+      </div>
+      <div class="result-actions">
+        <button id="btn-retry" class="btn-primary"><i class="fa-solid fa-rotate-right"></i> Refaire le quiz</button>
+        <button id="btn-review" class="btn-secondary"><i class="fa-solid fa-magnifying-glass"></i> Voir les erreurs</button>
+        <button id="btn-home-from-result" class="btn-secondary"><i class="fa-solid fa-house"></i> Accueil</button>
+      </div>
+    </section>
+
+    <!-- ECRAN REVISION DES ERREURS -->
+    <section id="screen-review" class="screen">
+      <h2><i class="fa-solid fa-magnifying-glass"></i> Tes erreurs</h2>
+      <div id="review-content" class="review-content"></div>
+    </section>
+
+    <!-- ECRAN SUJETS OUVERTS -->
+    <section id="screen-sujets" class="screen">
+      <h2 id="sujets-titre"></h2>
+      <div id="sujets-content" class="sujets-content"></div>
+    </section>
+
+    <!-- ECRAN LISTE DES EPREUVES -->
+    <section id="screen-epreuves" class="screen">
+      <h2 id="epreuves-titre"></h2>
+      <p class="epreuves-intro">Selectionne une epreuve pour voir toutes ses questions et leurs corrections detaillees.</p>
+      <div id="epreuves-list" class="epreuves-list"></div>
+    </section>
+
+    <!-- ECRAN DÃ‰TAIL EPREUVE -->
+    <section id="screen-epreuve-detail" class="screen">
+      <div id="epreuve-detail-header" class="epreuve-detail-header"></div>
+      <div class="epreuve-actions">
+        <button id="btn-reveal-all" class="btn-secondary"><i class="fa-solid fa-eye"></i> Tout reveler</button>
+        <button id="btn-hide-all" class="btn-secondary"><i class="fa-solid fa-eye-slash"></i> Tout masquer</button>
+      </div>
+      <div id="epreuve-detail-content" class="epreuve-detail-content"></div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="data-jeudi.js"></script>
+  <script src="epreuves.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', async () => {
+        try {
+          const reg = await navigator.serviceWorker.register('sw.js');
+          // Auto-update : quand un nouveau SW est trouvÃ©, l'installer puis recharger
+          reg.addEventListener('updatefound', () => {
+            const newSW = reg.installing;
+            if (!newSW) return;
+            newSW.addEventListener('statechange', () => {
+              if (newSW.state === 'installed' && navigator.serviceWorker.controller) {
+                // Un nouveau SW est prÃªt : on l'active et on recharge
+                newSW.postMessage({type: 'SKIP_WAITING'});
+              }
+            });
+          });
+          let refreshing = false;
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (refreshing) return;
+            refreshing = true;
+            window.location.reload();
+          });
+          // Force la vÃ©rification de mise a jour a chaque chargement
+          reg.update().catch(() => {});
+        } catch {}
+      });
+    }
+  </script>
+</body>
+</html>
+
+
+
